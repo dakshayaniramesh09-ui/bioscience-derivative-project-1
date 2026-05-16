@@ -1,0 +1,248 @@
+index.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Animal Husbandry: Broiler Growth Rates</title>
+    <!-- Chart.js for smooth animations and graph rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tailwind CSS for clean UI styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0d9488 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+
+    <!-- Header Section -->
+    <header class="gradient-bg text-white py-8 px-6 shadow-md">
+        <div class="max-w-5xl mx-auto">
+            <span class="bg-teal-500 text-xs font-bold uppercase px-3 py-1 rounded-full text-white">Bioscience & Web Dev Integration</span>
+            <h1 class="text-3xl font-extrabold mt-2">Applying Derivatives to Livestock Production</h1>
+            <p class="text-teal-100 mt-1">Analyzing Cobb 500 Broiler Growth Rates in Malaysia using the Gompertz Model</p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Left Side: Mathematical Formulas & Bioscience Problem Context -->
+        <div class="md:col-span-1 space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <h2 class="text-xl font-bold text-gray-900 border-b pb-2 mb-4">The Mathematical Model</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-xs font-semibold text-gray-500 uppercase">Growth Function f(t)</p>
+                        <div class="bg-gray-50 p-3 rounded code-font text-sm font-mono my-1 border border-gray-100 overflow-x-auto">
+                            W(t) = A · e<sup>-b · e<sup>-k · t</sup></sup>
+                        </div>
+                        <p class="text-xs text-gray-600 italic">Models total body weight over time.</p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold text-gray-500 uppercase">First Derivative f'(t)</p>
+                        <div class="bg-gray-50 p-3 rounded code-font text-sm font-mono my-1 border border-gray-100 overflow-x-auto">
+                            W'(t) = A · b · k · e<sup>-k · t</sup> · e<sup>-b · e<sup>-k · t</sup></sup>
+                        </div>
+                        <p class="text-xs text-gray-600 italic">Calculates Instantaneous Growth Rate (g/day).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <h2 class="text-xl font-bold text-gray-900 border-b pb-2 mb-3">Parameters Used</h2>
+                <ul class="space-y-2 text-sm text-gray-700">
+                    <li><strong>A (3200g):</strong> Target mature weight limit.</li>
+                    <li><strong>b (4.35):</strong> Asymmetry constant (initial size factor).</li>
+                    <li><strong>k (0.092):</strong> Growth velocity coefficient.</li>
+                </ul>
+                <div class="mt-4 pt-3 border-t border-gray-100 text-xs text-gray-500">
+                    <strong>Data Source Reference:</strong><br>
+                    Cobb-Vantress Broiler Performance Benchmarks, cross-referenced with regional Malaysian Department of Veterinary Services (DVS) crop statistics.
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Interactive Chart and Real-time Calculator -->
+        <div class="md:col-span-2 space-y-6">
+            
+            <!-- Chart Container -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-900">Broiler Growth Curve (Day 0 to 42)</h2>
+                    <span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">Click any node to evaluate derivative</span>
+                </div>
+                <div class="relative h-80 w-full">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Real-time Interactive Derivative Output Display Box -->
+            <div id="analysisBox" class="bg-teal-50 border border-teal-200 p-6 rounded-xl transition-all duration-300">
+                <h3 class="text-lg font-bold text-teal-900 flex items-center gap-2">
+                    <span>📊</span> Click the Graph Nodes Above to Run Derivative Analysis
+                </h3>
+                <p class="text-sm text-teal-700 mt-1">
+                    Select any specific production day on the line paths to isolate the instantaneous rate of change ($f'(t)$) and extract practical feed management insights.
+                </p>
+                
+                <!-- Dynamic Content injected via JS goes here -->
+                <div id="dynamicResult" class="hidden mt-4 pt-4 border-t border-teal-200/60 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs text-teal-600 font-bold uppercase tracking-wider">Calculated Metrics</p>
+                        <div class="text-2xl font-black text-slate-800 mt-1" id="calcWeight">--</div>
+                        <div class="text-xl font-bold text-emerald-600 mt-0.5" id="calcRate">--</div>
+                    </div>
+                    <div>
+                        <p class="text-xs text-teal-600 font-bold uppercase tracking-wider">Animal Husbandry Interpretation</p>
+                        <p class="text-sm text-slate-700 mt-1 leading-relaxed" id="laymanExplanation">--</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 text-center py-6 text-xs mt-12 border-t border-gray-800">
+        Designed for SFH Animal Husbandry Technology Students • Utilizing Real-Time Dynamic Calculus Models
+    </footer>
+
+    <!-- Logic Script Execution -->
+    <script>
+        // Set up the biological constants
+        const A = 3200;  // Asymptotic max weight in grams
+        const b = 4.35;  // Shape parameter 
+        const k = 0.092; // Growth acceleration factor
+
+        const labels = [];
+        const totalWeightData = [];
+        const growthRateData = [];
+
+        // Generate data arrays over the standard 42-day broiler crop cycle
+        for (let t = 0; t <= 42; t++) {
+            labels.push(`Day ${t}`);
+            
+            // Gompertz Equation: f(t)
+            const weight = A * Math.exp(-b * Math.exp(-k * t));
+            totalWeightData.push(Math.round(weight));
+            
+            // First Derivative Equation: f'(t)
+            const rate = A * b * k * Math.exp(-k * t) * Math.exp(-b * Math.exp(-k * t));
+            growthRateData.push(parseFloat(rate.toFixed(2)));
+        }
+
+        // Initialize Chart.js
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Accumulated Body Weight f(t) (grams)',
+                        data: totalWeightData,
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.05)',
+                        borderWidth: 3,
+                        yAxisID: 'yWeight',
+                        tension: 0.2,
+                        pointRadius: 2,
+                        pointHoverRadius: 6
+                    },
+                    {
+                        label: 'Instantaneous Growth Rate f\'(t) (g/day)',
+                        data: growthRateData,
+                        borderColor: '#10b981',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        borderDash: [4, 4],
+                        yAxisID: 'yRate',
+                        tension: 0.2,
+                        pointRadius: 2,
+                        pointHoverRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
+                },
+                scales: {
+                    yWeight: {
+                        type: 'linear',
+                        position: 'left',
+                        title: { display: true, text: 'Bird Weight (g)', font: { weight: 'bold' } },
+                        grid: { color: '#f3f4f6' }
+                    },
+                    yRate: {
+                        type: 'linear',
+                        position: 'right',
+                        title: { display: true, text: 'Growth Rate (g/day)', font: { weight: 'bold' } },
+                        grid: { drawOnChartArea: false }
+                    }
+                },
+                // Capture click actions to dynamically parse rates of change
+                onClick: (e, activeElements) => {
+                    if (activeElements.length > 0) {
+                        const index = activeElements[0].index;
+                        updateDerivativeAnalysis(index);
+                    }
+                }
+            }
+        });
+
+        // Function to compute derivative assessment logic and inject layman interpretation
+        function updateDerivativeAnalysis(day) {
+            const currentWeight = totalWeightData[day];
+            const currentRate = growthRateData[day];
+            
+            // Target elements
+            const box = document.getElementById('analysisBox');
+            const resultDiv = document.getElementById('dynamicResult');
+            const weightText = document.getElementById('calcWeight');
+            const rateText = document.getElementById('calcRate');
+            const laymanText = document.getElementById('laymanExplanation');
+
+            // Set background dynamic coloring highlights based on inflection checkpoints
+            box.classList.remove('bg-teal-50', 'border-teal-200', 'bg-amber-50', 'border-amber-200', 'bg-indigo-50', 'border-indigo-200');
+            
+            let interpretation = "";
+            
+            if (day <= 10) {
+                box.classList.add('bg-indigo-50', 'border-indigo-200');
+                interpretation = `The chick is in the lag phase. Even though the bird feels small, the derivative is steadily rising. Cells are dividing rapidly to build structural framework (organs and bones) to prepare for heavy tissue deposition later.`;
+            } else if (day > 10 && day <= 18) {
+                box.classList.add('bg-teal-50', 'border-teal-200');
+                interpretation = `The broiler is hitting its exponential surge. The high rate value shows rapid protein deposition. At this point, dietary protein requirements are sky-high, so ensuring adequate ventilation to control heat stress in typical humid Malaysian ambient weather is crucial.`;
+            } else if (day >= 15 && day <= 17) { // Point of Inflection Window
+                box.classList.add('bg-amber-50', 'border-amber-200');
+                interpretation = `CRITICAL POINT: This is the mathematically derived Point of Inflection! Your growth acceleration hits zero and flips. The derivative peaks here, meaning your birds are growing at their maximum velocity. Optimal feed consumption patterns must be locked down right now.`;
+            } else if (day > 18 && day <= 32) {
+                box.classList.add('bg-teal-50', 'border-teal-200');
+                interpretation = `The broiler is in its linear growth slowing phase. Even though total bird body weight continues to climb steeply, the derivative curve reveals that the dynamic capacity to stack on muscle daily is losing speed. Fat deposition ratio begins to edge higher than muscle synthesis.`;
+            } else {
+                box.classList.add('bg-amber-50', 'border-amber-200');
+                interpretation = `The growth curve is plateauing toward the maximum biological maturity threshold. The daily gain rate drops off significantly. Keeping birds past this timeline reduces feed conversion efficiency (FCR), making further holding financially non-viable under normal market conditions.`;
+            }
+
+            // Update DOM text contents
+            weightText.innerHTML = `⚖️ Total Weight: <span class="text-blue-600">${currentWeight}g</span>`;
+            rateText.innerHTML = `📈 Rate of Change: <span class="text-emerald-600">+${currentRate} g/day</span>`;
+            laymanText.innerHTML = `<strong>Day ${day}:</strong> ${interpretation}`;
+            
+            // Un-hide display UI
+            resultDiv.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
